@@ -3,6 +3,18 @@ entries:
   httpbin:
   - apiVersion: v2
     appVersion: 2.26.0
+    created: "2026-12-26T04:40:38.746429526Z"
+    description: Helm chart to install httpbingo.org on Kubernetes
+    digest: 84e89350624caf643144ea3902be3fe93d563d2f96717a6a577443d0f84f2c37
+    keywords:
+    - httpbin
+    name: httpbin
+    type: application
+    urls:
+    - https://github.com/greyeyelabs/helm-charts/releases/download/httpbin-2.17.0/httpbin-2.17.0.tgz
+    version: 2.17.0
+  - apiVersion: v2
+    appVersion: 2.26.0
     created: "2026-12-26T04:33:48.052274059Z"
     description: Helm chart to install httpbingo.org on Kubernetes
     digest: b238eafda226b9b4f6ba54144fc3d8a587c7d50903b0eb5fb1924476980e6050
@@ -97,4 +109,4 @@ entries:
     urls:
     - https://github.com/greyeyelabs/helm-charts/releases/download/httpbin-0.0.2/httpbin-0.0.2.tgz
     version: 0.0.2
-generated: "2026-12-26T04:33:48.052290707Z"
+generated: "2026-12-26T04:40:38.746456086Z"
