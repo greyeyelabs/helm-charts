@@ -5,15 +5,36 @@ on:
       - main
     paths:
       - "charts/**"
+      - ".github/workflows/**"
+  pull_request:
+    paths:
+      - "charts/**"
+      - ".github/workflows/**"
 
 jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+      - name: Lint and render every chart
+        run: |
+          for chart in charts/*/; do
+            helm lint "$chart"
+            helm template test "$chart" > /dev/null
+          done
+
   release:
+    needs: lint
+    if: github.event_name == 'push'
+    # GITHUB_TOKEN, not a personal token: it does not expire.
     permissions:
-      contents: write
+      contents: write # GitHub releases and index.yaml on main
+      packages: write # OCI charts on ghcr.io
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
@@ -22,15 +43,27 @@ jobs:
           git config user.name "$GITHUB_ACTOR"
           git config user.email "$GITHUB_ACTOR@users.noreply.github.com"
 
-      - name: Install Helm
-        uses: azure/setup-helm@v4
-        env:
-          GITHUB_TOKEN: "${{ secrets.RUNNER_TOKEN }}"
+      - uses: azure/setup-helm@v4
 
+      # Publishes each chart whose version changed as a GitHub release and adds
+      # it to index.yaml (https://greyeyelabs.github.io/helm-charts).
       - name: Run chart-releaser
-        uses: helm/chart-releaser-action@v1.6.0
+        id: cr
+        uses: helm/chart-releaser-action@v1.7.0
         with:
-          skip_existing: false
           pages_branch: main
+          skip_existing: true
         env:
-          CR_TOKEN: "${{ secrets.RUNNER_TOKEN }}"
+          CR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # The same packages, also as OCI charts: oci://ghcr.io/greyeyelabs/charts/<name>.
+      - name: Push charts to ghcr.io
+        if: steps.cr.outputs.changed_charts != ''
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          owner=$(echo "${GITHUB_REPOSITORY_OWNER}" | tr '[:upper:]' '[:lower:]')
+          echo "$TOKEN" | helm registry login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          for pkg in .cr-release-packages/*.tgz; do
+            helm push "$pkg" "oci://ghcr.io/${owner}/charts"
+          done

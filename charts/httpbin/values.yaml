@@ -12,10 +12,10 @@ image:
   pullPolicy: IfNotPresent
   # -- Image tag
   # @default -- chart appVersion
-  tag: "v2.15.0"
+  tag: ""
 
-deployment:
-  replicas: 1
+# -- Extra environment variables for the container
+env: []
 
 # -- Specify docker-registry secret names as an array
 imagePullSecrets: []
@@ -119,7 +119,14 @@ gateway:
         mode: Terminate
 httproute:
   enabled: false
-  name: "httpbin-route"
-  namespace: "default"
+  # -- Route name. Defaults to the release's full name.
+  name: ""
+  # -- Route namespace. Defaults to the release namespace.
+  namespace: ""
+  # -- Gateways to attach to. When empty, the gateway above is used.
+  parentRefs: []
+  #  - name: lan
+  #    namespace: gateway
+  #    sectionName: https
   hostnames:
     - httpbin.lab1.nekolabs.cc
